@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Steno Evaluator</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f2f5fa;
+ color:#1d2939;
+}
+
+header{
+ background:#142b4d;
+ color:white;
+ padding:22px 18px;
+}
+
+header h1{margin:0;font-size:24px}
+header p{color:#cbd5e1}
+
+.container{
+ max-width:750px;
+ margin:auto;
+ padding:15px;
+}
+
+.card{
+ background:white;
+ padding:18px;
+ border-radius:13px;
+ margin-bottom:15px;
+ box-shadow:0 3px 12px #0000000c;
+}
+
+h2{font-size:19px}
+
+label{
+ display:block;
+ font-weight:bold;
+ margin:14px 0 7px;
+}
+
+input,select,textarea{
+ width:100%;
+ padding:12px;
+ border:1px solid #ccd3df;
+ border-radius:8px;
+ font-size:16px;
+ background:white;
+}
+
+textarea{
+ min-height:180px;
+ line-height:1.8;
+ resize:vertical;
+}
+
+button{
+ border:0;
+ padding:13px;
+ border-radius:8px;
+ background:#2458a6;
+ color:white;
+ font-size:15px;
+ cursor:pointer;
+}
+
+.full{width:100%;margin-top:14px}
+.green{background:#16804a}
+.gray{background:#596579}
+.red{background:#b42318}
+
+.menu{
+ display:flex;
+ gap:7px;
+ margin-bottom:15px;
+}
+
+.menu button{flex:1}
+
+.hidden{display:none}
+
+.item{
+ background:#edf3fc;
+ padding:14px;
+ border-radius:9px;
+ margin:10px 0;
+}
+
+.small{font-size:13px;color:#667085}
+
+.timer{
+ text-align:center;
+ background:#142b4d;
+ color:white;
+ padding:20px;
+ border-radius:12px;
+}
+
+.timer strong{
+ font-size:38px;
+ display:block;
+ margin-top:8px;
+ font-variant-numeric:tabular-nums;
+}
+
+.stats{
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:10px;
+}
+
+.stat{
+ background:#edf3fc;
+ padding:14px;
+ border-radius:9px;
+}
+
+.stat strong{
+ display:block;
+ font-size:24px;
+ margin-top:6px;
+}
+
+#typingBox{
+ min-height:300px;
+ font-size:19px;
+}
+
+#typingBox.mangal{
+ font-family:"Noto Sans Devanagari","Mangal",sans-serif;
+}
+
+#typingBox.kruti{
+ font-family:"KrutiDev010",sans-serif;
+}
+
+#typingBox.english{
+ font-family:Arial,sans-serif;
+}
+
+.notice{
+ background:#fff4db;
+ padding:12px;
+ border-radius:8px;
+ font-size:13px;
+}
+
+footer{
+ text-align:center;
+ color:#667085;
+ padding:20px;
+}
+</style>
+
+<style>
+@font-face{
+ font-family:"KrutiDev010";
+ src:url("KrutiDev010.ttf") format("truetype");
+}
+</style>
+
+</head>
+
+<body>
+
+<header>
+<h1>STENO EVALUATOR</h1>
+<p>Professional Shorthand Testing Platform</p>
+</header>
+
+<div class="container">
+
+<div class="menu">
+<button onclick="showPage('home')">Home</button>
+<button onclick="showPage('examiner')">Examiner</button>
+<button onclick="showPage('candidate')">Candidate</button>
+</div>
+
+<!-- HOME -->
+
+<section id="home">
+
+<div class="card">
+<h2>Welcome to Steno Evaluator</h2>
+<p>Practice shorthand dictation and evaluate your transcription.</p>
+<button class="full" onclick="showPage('candidate')">
+Start New Test
+</button>
+</div>
+
+<div class="card">
+<h2>Platform Features</h2>
+<p>📚 Dictation Management</p>
+<p>⌨️ Hindi & English Typing</p>
+<p>📊 Automatic Result Analysis</p>
+<p>⚙️ Custom Marking Rules</p>
+</div>
+
+</section>
+
+<!-- EXAMINER -->
+
+<section id="examiner" class="hidden">
+
+<div class="card">
+<h2>Examiner Panel</h2>
+
+<label>Examiner Name</label>
+<input id="examinerName" placeholder="Examiner name">
+
+<label>Dictation Title</label>
+<input id="title" placeholder="Enter test title">
+
+<label>Language</label>
+<select id="language">
+<option>Hindi</option>
+<option>English</option>
+</select>
+
+<label>Duration</label>
+<select id="duration">
+<option value="5">5 Minutes</option>
+<option value="7">7 Minutes</option>
+<option value="10">10 Minutes</option>
+<option value="15">15 Minutes</option>
+</select>
+<div class="card">
+<h2>Examination Marking Rules</h2>
+<p class="small">Set penalties for this particular dictation.</p>
+
+<label>Full Mistake</label>
+<input id="ruleFull" type="number" value="1" min="0" step="0.25">
+
+<label>Half Mistake</label>
+<input id="ruleHalf" type="number" value="0.5" min="0" step="0.25">
+
+<label>Omission</label>
+<input id="ruleOmission" type="number" value="1" min="0" step="0.25">
+
+<label>Substitution</label>
+<input id="ruleSubstitution" type="number" value="1" min="0" step="0.25">
+
+<label>Insertion</label>
+<input id="ruleInsertion" type="number" value="1" min="0" step="0.25">
+
+<label>Punctuation</label>
+<input id="rulePunctuation" type="number" value="0.5" min="0" step="0.25">
+
+<label>
+<input type="checkbox" id="repeatedError" style="width:auto">
+ Count identical repeated errors only once
+</label>
+
+</div>
+
+
+<label>Upload Original TXT File</label>
+<input type="file" id="upload" accept=".txt">
+
+<label>Original Dictation Passage</label>
+<textarea id="passage" placeholder="Paste original passage here..."></textarea>
+
+<button class="full green" onclick="saveDictation()">
+Save Dictation
+</button>
+</div>
+
+<div class="card">
+<h2>Saved Dictations</h2>
+<div id="savedList"></div>
+</div>
+
+</section>
+
+<!-- CANDIDATE -->
+
+<section id="candidate" class="hidden">
+
+<div class="card">
+<h2>Candidate Test Panel</h2>
+
+<label>Candidate Name</label>
+<input id="candidateName" placeholder="Enter your name">
+
+<label>Select Dictation</label>
+<select id="testSelect">
+<option value="">Select Test</option>
+</select>
+
+<div id="testInfo" class="item hidden"></div>
+
+<label>Typing Mode</label>
+<select id="typingMode" onchange="changeMode()">
+<option value="mangal">Mangal Unicode / InScript</option>
+<option value="kruti">Kruti Dev 010</option>
+<option value="english">English QWERTY</option>
+</select>
+
+<div class="notice">
+<b>Keyboard instructions:</b><br>
+Mangal mode requires a Unicode Hindi keyboard with InScript layout.
+Kruti Dev mode requires a compatible Kruti Dev keyboard mapping and font file.
+</div>
+
+<button class="full" onclick="startTest()">
+Start Typing Test
+</button>
+
+</div>
+
+<div id="activeTest" class="hidden">
+
+<div class="card">
+<h2 id="activeTitle">Typing Test</h2>
+
+<div class="timer">
+TIME REMAINING
+<strong id="clock">05:00</strong>
+</div>
+
+<div class="stats" style="margin-top:12px">
+<div class="stat">
+Words Typed
+<strong id="wordCount">0</strong>
+</div>
+<div class="stat">
+Characters
+<strong id="charCount">0</strong>
+</div>
+</div>
+
+<label>Candidate's Transcription</label>
+
+<textarea id="typingBox"
+placeholder="Start typing your dictation here..."
+disabled
+spellcheck="false"
+oninput="updateCounter()"></textarea>
+
+<p class="small">
+Your work is saved when you submit the test.
+</p>
+
+<button class="full green" onclick="submitTest(false)">
+Submit Test
+</button>
+
+</div>
+
+</div>
+
+<div id="resultPanel" class="hidden">
+<div class="card">
+<h2>Test Submitted Successfully</h2>
+<div class="stats">
+<div class="stat">
+Words Typed
+<strong id="finalWords">0</strong>
+</div>
+<div class="stat">
+Characters
+<strong id="finalChars">0</strong>
+</div>
+<div class="stat">
+Time Used
+<strong id="finalTime">0</strong>
+</div>
+<div class="stat">
+Typing Speed
+<strong id="finalWpm">0</strong>
+</div>
+</div>
+
+<p id="submissionMessage"></p>
+<div id="evaluationReport"></div>
+
+<button class="full" onclick="newTest()">
+Take Another Test
+</button>
+</div>
+</div>
+
+</section>
+
+</div>
+
+<footer>
+Steno Evaluator © 2026
+</footer>
+
+<script>
+
+// DATA STORAGE
+
+let dictations=JSON.parse(
+ localStorage.getItem("stenoDictations")||"[]"
+);
+
+let results=JSON.parse(
+ localStorage.getItem("stenoResults")||"[]"
+);
+
+let timerInterval=null;
+let remaining=0;
+let totalDuration=0;
+let testStartedAt=0;
+let currentTest=null;
+let submitted=false;
+
+
+// NAVIGATION
+
+function showPage(page){
+
+ document.querySelectorAll("section").forEach(s=>{
+  s.classList.add("hidden");
+ });
+
+ document.getElementById(page).classList.remove("hidden");
+
+ if(page==="examiner") displaySaved();
+ if(page==="candidate") updateCandidateList();
+}
+
+
+// FILE UPLOAD
+
+document.getElementById("upload").addEventListener("change",function(){
+
+ let file=this.files[0];
+ if(!file)return;
+
+ let reader=new FileReader();
+
+ reader.onload=e=>{
+  document.getElementById("passage").value=e.target.result;
+ };
+
+ reader.readAsText(file,"UTF-8");
+
+});
+
+
+// SAVE DICTATION
+
+function saveDictation(){
+
+ let title=document.getElementById("title").value.trim();
+ let passage=document.getElementById("passage").value.trim();
+
+ if(!title||!passage){
+  alert("Enter title and original passage.");
+  return;
+ }
+
+ let data={id:Date.now(),
+  examiner:document.getElementById("examinerName").value,
+  title:title,
+  language:document.getElementById("language").value,
+ rules:{
+ full:Number(document.getElementById("ruleFull").value),
+ half:Number(document.getElementById("ruleHalf").value),
+ omission:Number(document.getElementById("ruleOmission").value),
+ substitution:Number(document.getElementById("ruleSubstitution").value),
+ insertion:Number(document.getElementById("ruleInsertion").value),
+ punctuation:Number(document.getElementById("rulePunctuation").value),
+ repeatedOnce:document.getElementById("repeatedError").checked
+}, duration:Number(document.getElementById("duration").value),
+  passage:passage,
+  date:new Date().toLocaleDateString()
+ };
+
+ dictations.push(data);
+
+ try{
+  localStorage.setItem("stenoDictations",JSON.stringify(dictations));
+ }catch(e){
+  dictations.pop();
+  alert("Storage full. Remove some old dictations.");
+  return;
+ }
+
+ alert("Dictation saved!");
+
+ document.getElementById("title").value="";
+ document.getElementById("passage").value="";
+ document.getElementById("upload").value="";
+
+ displaySaved();
+}
+
+
+// DISPLAY DICTATIONS
+
+function displaySaved(){
+
+ let list=document.getElementById("savedList");
+ list.innerHTML="";
+
+ if(!dictations.length){
+  list.textContent="No dictations saved.";
+  return;
+ }
+
+ dictations.forEach(d=>{
+
+  let div=document.createElement("div");
+  div.className="item";
+
+  let heading=document.createElement("b");
+  heading.textContent=d.title;
+
+  let info=document.createElement("p");
+  info.textContent=d.language+" | "+d.duration+" Minutes";
+
+  let del=document.createElement("button");
+  del.className="red";
+  del.textContent="Delete";
+
+  del.onclick=()=>{
+
+   if(!confirm("Delete this dictation?"))return;
+
+   dictations=dictations.filter(x=>x.id!==d.id);
+
+   localStorage.setItem(
+    "stenoDictations",JSON.stringify(dictations)
+   );
+
+   displaySaved();
+   updateCandidateList();
+  };
+
+  div.append(heading,info,del);
+  list.appendChild(div);
+
+ });
+}
+
+
+// CANDIDATE LIST
+
+function updateCandidateList(){
+
+ let select=document.getElementById("testSelect");
+ let old=select.value;
+
+ select.innerHTML='<option value="">Select Test</option>';
+
+ dictations.forEach(d=>{
+
+  let option=document.createElement("option");
+  option.value=d.id;
+  option.textContent=d.title+" ("+d.language+")";
+
+  select.appendChild(option);
+
+ });
+
+ if(dictations.some(d=>String(d.id)===old)){
+  select.value=old;
+ }
+
+}
+
+
+// CHANGE FONT MODE
+
+function changeMode(){
+
+ let mode=document.getElementById("typingMode").value;
+ let box=document.getElementById("typingBox");
+
+ box.className=mode;
+
+ if(mode==="mangal"){
+  box.placeholder="Type Hindi in Unicode / InScript...";
+ }
+ else if(mode==="kruti"){
+  box.placeholder="Type using Kruti Dev 010 keyboard mapping...";
+ }
+ else{
+  box.placeholder="Type English here...";
+ }
+}
+
+
+// START TEST
+
+function startTest(){
+
+ if(submitted===false && timerInterval!==null){
+  alert("A test is already running.");
+  return;
+ }
+
+ let name = document.getElementById("candidateName").value.trim();
+let id = document.getElementById("testSelect").value;
+
+if(!name){
+  alert("Please enter candidate name.");
+  return;
+}
+
+currentTest = dictations.find(d => String(d.id) === String(id));
+
+if(!currentTest){
+  alert("Please select a dictation.");
+  return;
+}
+
+
+ let mode=document.getElementById("typingMode").value;
+
+ if(currentTest.language==="English" && mode!=="english"){
+  alert("Please select English QWERTY mode.");
+  return;
+ }
+
+ if(currentTest.language==="Hindi" && mode==="english"){
+  alert("Please select a Hindi typing mode.");
+  return;
+ }
+
+ document.getElementById("activeTitle").textContent=currentTest.title;
+
+ document.getElementById("typingBox").value="";
+ document.getElementById("typingBox").disabled=false;
+
+ changeMode();
+
+ document.getElementById("activeTest").classList.remove("hidden");
+ document.getElementById("resultPanel").classList.add("hidden");
+
+ totalDuration=currentTest.duration*60;
+ remaining=totalDuration;
+ submitted=false;
+ testStartedAt=Date.now();
+
+ updateClock();
+ updateCounter();
+
+ timerInterval=setInterval(()=>{
+
+  remaining--;
+  updateClock();
+
+  if(remaining<=0){
+   submitTest(true);
+  }
+
+ },1000);
+
+ document.getElementById("typingBox").focus();
+
+}
+
+
+// CLOCK
+
+function updateClock(){
+
+ let min=Math.floor(remaining/60);
+ let sec=remaining%60;
+
+ document.getElementById("clock").textContent=
+ String(min).padStart(2,"0")+":"+
+ String(sec).padStart(2,"0");
+
+}
+
+
+// WORD COUNTER
+
+function updateCounter(){
+
+ let text=document.getElementById("typingBox").value.trim();
+
+ let words=text?text.split(/\s+/u).length:0;
+
+ document.getElementById("wordCount").textContent=words;
+
+ document.getElementById("charCount").textContent=
+ document.getElementById("typingBox").value.length;
+
+}
+
+
+
+// ===================================
+// STENO EVALUATION ENGINE
+// ===================================
+
+// Convert text into words and punctuation tokens
+function getTokens(text){
+
+ const regex=/[\p{L}\p{M}\p{N}]+|[^\s\p{L}\p{M}\p{N}]+/gu;
+
+ return [...text.normalize("NFC").matchAll(regex)].map(m=>{
+  const value=m[0];
+  return {
+   value:value,
+   kind:/^[\p{L}\p{M}\p{N}]+$/u.test(value)
+        ?"word":"punctuation"
+  };
+ });
+}
+
+
+// Normalize words for comparison
+function normalizeToken(token,mode){
+
+ let value=token.value.normalize("NFC");
+
+ if(mode==="english"){
+  value=value.toLowerCase();
+ }
+
+ return value;
+}
+
+
+// Calculate operation cost
+function operationCost(token){
+
+ return token.kind==="punctuation" ? 0.5 : 1;
+}
+
+
+// Compare original and candidate passages
+function comparePassages(original,typed,mode){
+
+ const a=getTokens(original);
+ const b=getTokens(typed);
+
+ const n=a.length;
+ const m=b.length;
+
+ let dp=Array.from(
+  {length:n+1},
+  ()=>Array(m+1).fill(0)
+ );
+
+ for(let i=1;i<=n;i++){
+  dp[i][0]=dp[i-1][0]+operationCost(a[i-1]);
+ }
+
+ for(let j=1;j<=m;j++){
+  dp[0][j]=dp[0][j-1]+operationCost(b[j-1]);
+ }
+
+ function same(x,y){
+  return normalizeToken(x,mode)===
+         normalizeToken(y,mode);
+ }
+
+ function substituteCost(x,y){
+
+  if(same(x,y))return 0;
+
+  if(x.kind==="punctuation" &&
+     y.kind==="punctuation")return 0.5;
+
+  if(x.kind==="word" &&
+     y.kind==="word")return 1;
+
+  return 1.5;
+ }
+
+ // Dynamic programming
+ for(let i=1;i<=n;i++){
+
+  for(let j=1;j<=m;j++){
+
+   let del=dp[i-1][j]+operationCost(a[i-1]);
+
+   let ins=dp[i][j-1]+operationCost(b[j-1]);
+
+   let sub=dp[i-1][j-1]+substituteCost(a[i-1],b[j-1]);
+
+   dp[i][j]=Math.min(del,ins,sub);
+
+  }
+ }
+
+ // Backtracking
+ let i=n,j=m;
+ let errors=[];
+
+ while(i>0 || j>0){
+
+  if(i>0 && j>0){
+
+   let cost=substituteCost(a[i-1],b[j-1]);
+
+   if(Math.abs(dp[i][j]-(dp[i-1][j-1]+cost))<0.0001){
+
+    if(!same(a[i-1],b[j-1])){
+
+     let type="substitution";
+
+     if(a[i-1].kind==="punctuation" &&
+        b[j-1].kind==="punctuation"){
+      type="punctuation";
+     }
+
+     errors.unshift({
+      type:type,
+      original:a[i-1].value,
+      typed:b[j-1].value,
+      penalty:type==="punctuation"?0.5:1
+     });
+
+    }
+
+    i--;
+    j--;
+    continue;
+   }
+  }
+
+  if(i>0 &&
+     Math.abs(dp[i][j]-
+     (dp[i-1][j]+operationCost(a[i-1])))<0.0001){
+
+   errors.unshift({
+    type:a[i-1].kind==="punctuation"
+         ?"punctuation":"omission",
+    original:a[i-1].value,
+    typed:"Missing",
+    penalty:a[i-1].kind==="punctuation"?0.5:1
+   });
+
+   i--;
+   continue;
+  }
+
+  if(j>0){
+
+   errors.unshift({
+    type:b[j-1].kind==="punctuation"
+         ?"punctuation":"insertion",
+    original:"—",
+    typed:b[j-1].value,
+    penalty:b[j-1].kind==="punctuation"?0.5:1
+   });
+
+   j--;
+  }
+ }
+
+ return {
+  originalTokens:a,
+  typedTokens:b,
+  errors:errors
+ };
+}
+
+
+// ===================================
+// SUBMIT AND EVALUATE
+// ===================================
+
+function submitTest(auto){
+
+ if(submitted)return;
+
+ let text=document.getElementById("typingBox").value;
+
+ if(!auto && !confirm("Are you sure you want to submit?")){
+  return;
+ }
+
+ submitted=true;
+
+ clearInterval(timerInterval);
+ timerInterval=null;
+
+ let elapsed=Math.max(0,totalDuration-remaining);
+
+ let words=text.trim()
+  ?text.trim().split(/\s+/u).length:0;
+
+ let minutes=elapsed/60;
+ let wpm=minutes>0?Math.round(words/minutes):0;
+
+ let mode=document.getElementById("typingMode").value;
+
+ // Compare passages
+ let evaluation=comparePassages(
+  currentTest.passage,
+  text,
+  mode
+ );
+ // Apply examiner marking rules
+
+let rules=currentTest.rules || {
+ full:1,
+ half:0.5,
+ omission:1,
+ substitution:1,
+ insertion:1,
+ punctuation:0.5,
+ repeatedOnce:false
+};
+
+let seenErrors=new Set();
+
+evaluation.errors.forEach(error=>{
+
+ let key=error.type+"|"+error.original+"|"+error.typed;
+
+ if(rules.repeatedOnce && seenErrors.has(key)){
+  error.penalty=0;
+ }else{
+
+  seenErrors.add(key);
+
+  if(error.type==="omission"){
+   error.penalty=rules.omission;
+  }
+
+  if(error.type==="substitution"){
+   error.penalty=rules.substitution;
+  }
+
+  if(error.type==="insertion"){
+   error.penalty=rules.insertion;
+  }
+
+  if(error.type==="punctuation"){
+   error.penalty=rules.punctuation;
+  }
+
+ }
+
+});
+
+ let record={
+  candidate:document.getElementById("candidateName").value,
+  title:currentTest.title,
+  date:new Date().toLocaleString(),
+  text:text,
+  words:words,
+  characters:text.length,
+  duration:elapsed,
+  wpm:wpm,
+  mode:mode,
+  evaluation:evaluation
+ };
+
+ results.push(record);
+
+ try{
+  localStorage.setItem("stenoResults",JSON.stringify(results));
+ }catch(e){
+  results.pop();
+  alert("Storage full. Please export or remove old results.");
+ }
+
+ document.getElementById("typingBox").disabled=true;
+
+ document.getElementById("finalWords").textContent=words;
+ document.getElementById("finalChars").textContent=text.length;
+
+ document.getElementById("finalTime").textContent=
+  Math.floor(elapsed/60)+"m "+(elapsed%60)+"s";
+
+ document.getElementById("finalWpm").textContent=wpm;
+
+ document.getElementById("submissionMessage").textContent=
+  auto?"Time is over. Test submitted automatically."
+      :"Your test has been submitted.";
+
+ document.getElementById("activeTest").classList.add("hidden");
+ document.getElementById("resultPanel").classList.remove("hidden");
+
+ renderEvaluation(evaluation);
+
+}
+
+
+// ===================================
+// ===================================
+// DISPLAY ERROR REPORT
+// ===================================
+
+function renderEvaluation(evaluation){
+
+ let box=document.getElementById("evaluationReport");
+ box.innerHTML="";
+
+ let heading=document.createElement("h2");
+ heading.textContent="Detailed Error Analysis";
+ box.appendChild(heading);
+
+ let errors=evaluation.errors;
+
+ let summary=document.createElement("div");
+ summary.className="item";
+ box.appendChild(summary);
+
+ function updateSummary(){
+  let totalPenalty = errors.reduce((sum, e) => sum + Number(e.penalty), 0);
+  let origWords = evaluation.originalTokens.filter(t => t.kind === "word").length;
+  let errorPercent = origWords > 0 ? ((totalPenalty / origWords) * 100).toFixed(2) : "0.00";
+
+  let rawWords = Number(document.getElementById("finalWords").textContent) || 0;
+  let timeText = document.getElementById("finalTime").textContent;
+  let parts = timeText.match(/(\d+)m\s+(\d+)s/);
+  let elapsedSec = parts ? (Number(parts[1]) * 60 + Number(parts[2])) : 0;
+  let minutes = elapsedSec / 60;
+
+  let netWords = Math.max(0, rawWords - totalPenalty);
+  let netWpm = minutes > 0 ? Math.round(netWords / minutes) : 0;
+
+  summary.innerHTML = `
+   <strong>Total Original Words:</strong> ${origWords} &nbsp;|&nbsp;
+   <strong>Total Errors:</strong> ${errors.length}<br>
+   <strong>Total Penalty Marks:</strong> ${totalPenalty} &nbsp;|&nbsp;
+   <strong>Mistake %:</strong> ${errorPercent}%<br>
+   <strong>Net Typing Speed:</strong> ${netWpm} WPM
+  `;
+ }
+
+ if(errors.length === 0){
+  let p = document.createElement("p");
+  p.textContent = "Zero errors! Perfect transcription.";
+  box.appendChild(p);
+  updateSummary();
+  return;
+ }
+
+ let table=document.createElement("table");
+ table.style.width="100%";
+ table.style.borderCollapse="collapse";
+
+ let head=document.createElement("tr");
+
+ ["Error Type","Original","Typed","Penalty"]
+ .forEach(name=>{
+  let th=document.createElement("th");
+  th.textContent=name;
+  th.style.padding="9px";
+  th.style.textAlign="left";
+  head.appendChild(th);
+ });
+
+ table.appendChild(head);
+
+ errors.forEach((e)=>{
+
+  let tr=document.createElement("tr");
+
+  [e.type,e.original,e.typed].forEach(value=>{
+   let td=document.createElement("td");
+   td.textContent=value;
+   td.style.padding="9px";
+   td.style.borderTop="1px solid #ddd";
+   tr.appendChild(td);
+  });
+
+  let td=document.createElement("td");
+  td.style.padding="9px";
+  td.style.borderTop="1px solid #ddd";
+
+  let select=document.createElement("select");
+
+  [
+   {value:1,label:"Full (1)"},
+   {value:0.5,label:"Half (0.5)"},
+   {value:0,label:"Ignore (0)"}
+  ].forEach(optionData=>{
+
+   let option=document.createElement("option");
+   option.value=optionData.value;
+   option.textContent=optionData.label;
+   select.appendChild(option);
+
+  });
+
+  select.value=e.penalty;
+
+  select.addEventListener("change", function(){
+   e.penalty = Number(this.value);
+   updateSummary();
+  });
+
+  td.appendChild(select);
+  tr.appendChild(td);
+  table.appendChild(tr);
+
+ });
+
+ box.appendChild(table);
+ updateSummary();
+}
+
+
+// ===================================
+// RESET / NEW TEST
+// ===================================
+
+function newTest(){
+ document.getElementById("resultPanel").classList.add("hidden");
+ document.getElementById("activeTest").classList.add("hidden");
+ document.getElementById("typingBox").value="";
+ currentTest=null;
+ submitted=false;
+}
+
+</script>
+</body>
+</html>
