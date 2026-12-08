@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
- <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#102a4c">
-<meta name="mobile-web-app-capable" content="yes">
+ 
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -168,9 +166,19 @@ footer{
  src:url("KrutiDev010.ttf") format("truetype");
 }
 </style>
-
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#102a4c">
+<meta name="mobile-web-app-capable" content="yes">
 </head>
-
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("Steno Evaluator is ready"))
+      .catch(error => console.log("Service Worker Error:", error));
+  });
+}
+</script>
 <body>
 
 <header>
