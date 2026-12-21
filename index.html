@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
- 
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Steno Evaluator</title>
@@ -166,19 +166,11 @@ footer{
  src:url("KrutiDev010.ttf") format("truetype");
 }
 </style>
-<link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#102a4c">
-<meta name="mobile-web-app-capable" content="yes">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 </head>
-<script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .then(() => console.log("Steno Evaluator is ready"))
-      .catch(error => console.log("Service Worker Error:", error));
-  });
-}
-</script>
+
 <body>
 
 <header>
@@ -187,8 +179,43 @@ if ("serviceWorker" in navigator) {
 </header>
 
 <div class="container">
+<!-- LOGIN SYSTEM -->
 
-<div class="menu">
+<div id="authPanel" class="card">
+
+<h2>Account Login</h2>
+
+<label>Email Address</label>
+<input type="email" id="authEmail" placeholder="Enter your email">
+
+<label>Password</label>
+<input type="password" id="authPassword" placeholder="Enter password">
+
+<button class="full" onclick="loginUser()">
+Login
+</button>
+
+<button class="full green" onclick="signupUser()">
+Create New Account
+</button>
+
+<button class="full gray" onclick="logoutUser()">
+Logout
+</button>
+
+<p id="authMessage" class="small"></p>
+
+</div>
+<style>
+#mainMenu {
+    display: none;
+}
+
+#authPanel {
+    display: block;
+}
+</style>
+<div class="menu" id="mainMenu">
 <button onclick="showPage('home')">Home</button>
 <button onclick="showPage('examiner')">Examiner</button>
 <button onclick="showPage('candidate')">Candidate</button>
@@ -196,7 +223,7 @@ if ("serviceWorker" in navigator) {
 
 <!-- HOME -->
 
-<section id="home">
+<section id="home" style="display:none;">
 
 <div class="card">
 <h2>Welcome to Steno Evaluator</h2>
@@ -219,6 +246,11 @@ Start New Test
 <!-- EXAMINER -->
 
 <section id="examiner" class="hidden">
+    <div class="card">
+    <button onclick="logoutUser()" style="background:#dc3545;color:white;">
+        Logout
+    </button>
+</div>
 
 <div class="card">
 <h2>Examiner Panel</h2>
@@ -286,6 +318,32 @@ Save Dictation
 <div class="card">
 <h2>Saved Dictations</h2>
 <div id="savedList"></div>
+
+<hr>
+
+<h3>Online Audio Dictation</h3>
+
+<label>Dictation Title</label>
+<input type="text" id="audioTitle" placeholder="Enter dictation title">
+
+<label>Select Language</label>
+<select id="audioLanguage">
+    <option value="Hindi">Hindi</option>
+    <option value="English">English</option>
+</select>
+
+<label>Dictation Duration (Seconds)</label>
+<input type="number" id="audioDuration" placeholder="Example: 300">
+
+<label>Upload Audio File</label>
+<input type="file" id="audioFile" accept="audio/*">
+
+<button class="full green" onclick="uploadAudioDictation()">
+Upload Audio
+</button>
+
+<p id="audioMessage"></p>
+
 </div>
 
 </section>
@@ -293,6 +351,11 @@ Save Dictation
 <!-- CANDIDATE -->
 
 <section id="candidate" class="hidden">
+    <div class="card">
+    <button onclick="logoutUser()" style="background:#dc3545;color:white;">
+        Logout
+    </button>
+</div>
 
 <div class="card">
 <h2>Candidate Test Panel</h2>
@@ -426,13 +489,40 @@ let currentTest=null;
 let submitted=false;
 
 
-// NAVIGATION
+// SECURE NAVIGATION
 
-function showPage(page){
+async function showPage(page){
+
+ const {data:{user},error:userError} =
+ await supabaseClient.auth.getUser();
+
+ if(userError || !user){
+  document.getElementById("authPanel").style.display = "block";
+  return;
+ }
+
+ const {data:profile,error:profileError} =
+ await supabaseClient
+ .from("profiles")
+ .select("role")
+ .eq("id",user.id)
+ .single();
+
+ if(profileError || !profile){
+  alert("Profile verification failed.");
+  return;
+ }
+
+ if(page !== profile.role){
+  alert("Access denied! You cannot open this dashboard.");
+  return;
+ }
 
  document.querySelectorAll("section").forEach(s=>{
   s.classList.add("hidden");
  });
+
+ document.getElementById("authPanel").style.display = "none";
 
  document.getElementById(page).classList.remove("hidden");
 
@@ -1128,5 +1218,241 @@ function newTest(){
 }
 
 </script>
+
+<script>
+const SUPABASE_URL = "https://iezhdzrewrfwemhchupf.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_t-FgLk3DpAGgv_G4Eb1QZw_GZzVU_f4";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+console.log("Supabase Connected");
+</script>
+<script>
+
+// SIGNUP
+async function signupUser(){
+
+ const email = document.getElementById("authEmail").value.trim();
+ const password = document.getElementById("authPassword").value;
+ const msg = document.getElementById("authMessage");
+
+ if(!email || !password){
+  msg.textContent = "Email aur password dono bharo.";
+  return;
+ }
+
+ msg.textContent = "Account ban raha hai...";
+
+ const {data,error} = await supabaseClient.auth.signUp({
+  email: email,
+  password: password
+ });
+
+ if(error){
+  msg.textContent = error.message;
+  return;
+ }
+
+ msg.textContent = data.session
+  ? "Account created. Ab Login karo."
+  : "Account created. Email verification check karo.";
+}
+
+
+// LOGIN
+async function loginUser(){
+
+ const email = document.getElementById("authEmail").value.trim();
+ const password = document.getElementById("authPassword").value;
+ const msg = document.getElementById("authMessage");
+
+ if(!email || !password){
+  msg.textContent = "Email aur password bharo.";
+  return;
+ }
+
+ msg.textContent = "Login ho raha hai...";
+
+ const {data,error} = await supabaseClient.auth.signInWithPassword({
+  email: email,
+  password: password
+ });
+
+ if(error){
+  msg.textContent = error.message;
+  return;
+ }
+await supabaseClient.auth.getSession();
+
+const {data:currentUser} =
+await supabaseClient.auth.getUser();
+
+console.log("Logged in user:", currentUser.user?.id);
+ const {data:profile,error:profileError} = await supabaseClient
+  .from("profiles")
+  .select("role")
+  .eq("id",data.user.id)
+  .single();
+
+ if(profileError){
+  msg.textContent = "Login hua, lekin profile role nahi mila: " + profileError.message;
+  return;
+ }
+
+document.getElementById("authPanel").style.display = "none";
+
+if(profile.role === "examiner") {
+    showPage("examiner");
+}
+else if(profile.role === "candidate") {
+    showPage("candidate");
+}
+else {
+    document.getElementById("authPanel").style.display = "block";
+    msg.textContent = "Invalid user role.";
+}
+
+}
+
+
+// LOGOUT
+async function logoutUser(){
+
+ const {error} = await supabaseClient.auth.signOut();
+
+ if(error){
+  document.getElementById("authMessage").textContent = error.message;
+  return;
+ }
+
+ document.getElementById("authPanel").style.display = "block";
+ document.getElementById("mainMenu").style.display = "none";
+
+ document.querySelectorAll("section").forEach(section => {
+  section.style.display = "none";
+ });
+
+ document.getElementById("authMessage").textContent =
+  "Logout successful. Please Login again.";
+
+}
+
+
+// CHECK EXISTING SESSION
+async function checkLogin(){
+
+ const {data} = await supabaseClient.auth.getSession();
+
+ if(data.session){
+  document.getElementById("authMessage").textContent =
+   "Already logged in: " + data.session.user.email;
+ }
+}
+
+checkLogin();
+
+</script>
+
+<script>
+
+// UPLOAD AUDIO DICTATION
+
+async function uploadAudioDictation(){
+
+ const title = document.getElementById("audioTitle").value.trim();
+ const language = document.getElementById("audioLanguage").value;
+ const duration = Number(document.getElementById("audioDuration").value);
+ const passage = document.getElementById("passage").value.trim();
+ const file = document.getElementById("audioFile").files[0];
+ const msg = document.getElementById("audioMessage");
+
+ if(!title || !file || !duration || duration <= 0 || !passage){
+  msg.textContent = "Fill Title, duration, audio file aur original.";
+  return;
+ }
+
+ msg.textContent = "Audio upload ho raha hai...";
+
+ const {data:{user},error:userError} =
+ await supabaseClient.auth.getUser();
+
+ if(userError || !user){
+  msg.textContent = "Please login first.";
+  return;
+ }
+
+ const {data:profile,error:profileError} =
+ await supabaseClient
+ .from("profiles")
+ .select("role")
+ .eq("id",user.id)
+ .single();
+
+ if(profileError || profile.role !== "examiner"){
+  msg.textContent = "Only examiner can upload audio.";
+  return;
+ }
+
+ const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ const audioPath = user.id + "/" + Date.now() + "_" + safeName;
+
+ const {error:uploadError} = await supabaseClient
+ .storage
+ .from("Dictation-audio")
+ .upload(audioPath,file,{
+  contentType:file.type || "application/octet-stream",
+  upsert:false
+ });
+
+ if(uploadError){
+  msg.textContent = "Upload failed: " + uploadError.message;
+  return;
+ }
+
+ const {data:dictation,error:insertError} =
+ await supabaseClient
+ .from("dictations")
+ .insert({
+  title:title,
+  language:language,
+  duration_seconds:duration,
+  audio_path:audioPath,
+  created_by:user.id,
+  is_published:false
+ })
+ .select()
+ .single();
+
+ if(insertError){
+  await supabaseClient
+   .storage
+   .from("Dictation-audio")
+   .remove([audioPath]);
+
+  msg.textContent = "Database error: " + insertError.message;
+  return;
+ }
+const {error:answerError} = await supabaseClient
+ .from("dictation_answers")
+ .insert({
+  dictation_id: dictation.id,
+  original_text: passage
+ });
+
+if(answerError){
+ msg.textContent = "Audio uploaded, but original text save failed: " + answerError.message;
+ return;
+}
+ msg.textContent = "Audio successfully uploaded! Dictation ID: " + dictation.id;
+
+}
+
+</script>
+
 </body>
 </html>
+        
